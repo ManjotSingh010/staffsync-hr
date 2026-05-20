@@ -1,0 +1,203 @@
+type Year = nat;
+type UserRole = 
+ variant {
+   admin;
+   guest;
+   user;
+ };
+type UserId = principal;
+type UpdateEmployeeRequest = 
+ record {
+   dailyRate: nat;
+   email: text;
+   name: text;
+ };
+type Timestamp = int;
+type SelfRegisterRequest = 
+ record {
+   email: text;
+   name: text;
+   orgId: OrgId;
+ };
+type PayrollPublic = 
+ record {
+   calculatedSalary: nat;
+   dailyRate: nat;
+   daysPresent: nat;
+   employeeId: UserId;
+   month: Month;
+   orgId: OrgId;
+   paidAt: opt Timestamp;
+   paidBy: opt UserId;
+   paymentStatus: PaymentStatus;
+   year: Year;
+ };
+type PaymentStatus = 
+ variant {
+   paid;
+   unpaid;
+ };
+type OrgPublic = 
+ record {
+   adminId: UserId;
+   contactEmail: text;
+   contactPhone: text;
+   createdAt: Timestamp;
+   id: OrgId;
+   industry: Industry;
+   name: text;
+ };
+type OrgId = nat;
+type MonthlyPayrollReport = 
+ record {
+   month: Month;
+   orgId: OrgId;
+   records: vec PayrollPublic;
+   totalPaid: nat;
+   totalUnpaid: nat;
+   year: Year;
+ };
+type MonthlyAttendanceSummary = 
+ record {
+   daysAbsent: nat;
+   daysPresent: nat;
+   employeeId: UserId;
+   month: Month;
+   totalMarked: nat;
+   year: Year;
+ };
+type Month = nat;
+type MarkAttendanceRequest = 
+ record {
+   date: DateKey;
+   employeeId: UserId;
+   status: AttendanceStatus;
+ };
+type LeaveType = 
+ variant {
+   annual;
+   casual;
+   sick;
+   unpaid;
+ };
+type LeaveRecord = 
+ record {
+   employeeId: UserId;
+   endDate: DateKey;
+   id: nat;
+   leaveType: LeaveType;
+   orgId: OrgId;
+   reason: opt text;
+   recordedAt: Timestamp;
+   recordedBy: UserId;
+   startDate: DateKey;
+ };
+type Industry = 
+ variant {
+   education;
+   finance;
+   healthcare;
+   manufacturing;
+   other: text;
+   retail;
+   technology;
+ };
+type EmployeeRole = 
+ variant {
+   admin;
+   employee;
+ };
+type EmployeePublic = 
+ record {
+   createdAt: Timestamp;
+   dailyRate: nat;
+   email: text;
+   id: EmployeeId;
+   isActive: bool;
+   joiningDate: DateKey;
+   name: text;
+   orgId: OrgId;
+   role: EmployeeRole;
+ };
+type EmployeeId = principal;
+type Day = nat;
+type DateKey = 
+ record {
+   day: Day;
+   month: Month;
+   year: Year;
+ };
+type CreateOrgRequest = 
+ record {
+   contactEmail: text;
+   contactPhone: text;
+   industry: Industry;
+   name: text;
+ };
+type CreateLeaveRequest = 
+ record {
+   employeeId: UserId;
+   endDate: DateKey;
+   leaveType: LeaveType;
+   reason: opt text;
+   startDate: DateKey;
+ };
+type CreateEmployeeRequest = 
+ record {
+   dailyRate: nat;
+   email: text;
+   joiningDate: DateKey;
+   name: text;
+ };
+type AttendanceStatus = 
+ variant {
+   absent;
+   present;
+ };
+type AttendanceRecord = 
+ record {
+   date: DateKey;
+   employeeId: UserId;
+   markedAt: Timestamp;
+   markedBy: UserId;
+   orgId: OrgId;
+   status: AttendanceStatus;
+ };
+service : {
+  _initializeAccessControl: () -> ();
+  addEmployee: (req: CreateEmployeeRequest) -> (EmployeePublic);
+  assignCallerUserRole: (user: principal, role: UserRole) -> ();
+  deactivateEmployee: (employeeId: UserId) -> ();
+  deleteLeave: (leaveId: nat) -> ();
+  getAttendance: (employeeId: UserId, date: DateKey) ->
+   (opt AttendanceRecord) query;
+  getCallerUserRole: () -> (UserRole) query;
+  getEmployee: (employeeId: UserId) -> (opt EmployeePublic) query;
+  getEmployeeLeaves: (employeeId: UserId) -> (vec LeaveRecord) query;
+  getEmployeePayroll: (employeeId: UserId, year: Year, month: Month) ->
+   (PayrollPublic);
+  getMonthlyAttendance: (employeeId: UserId, year: Year, month: Month) ->
+   (vec AttendanceRecord) query;
+  getMonthlyAttendanceSummary: (employeeId: UserId, year: Year, month:
+   Month) -> (MonthlyAttendanceSummary) query;
+  getMonthlyPayrollReport: (year: Year, month: Month) ->
+   (MonthlyPayrollReport);
+  getMyLeaves: () -> (vec LeaveRecord) query;
+  getMyMonthlyPayroll: (year: Year, month: Month) ->
+   (opt PayrollPublic) query;
+  getMyOrg: () -> (opt OrgPublic) query;
+  getMyPayrollHistory: () -> (vec PayrollPublic) query;
+  getMyProfile: () -> (opt EmployeePublic) query;
+  getOrgById: (orgId: OrgId) -> (opt OrgPublic) query;
+  getOrgLeavesForMonth: (year: Year, month: Month) -> (vec LeaveRecord) query;
+  isCallerAdmin: () -> (bool) query;
+  listEmployees: () -> (vec EmployeePublic) query;
+  markAttendance: (req: MarkAttendanceRequest) -> (AttendanceRecord);
+  markSalaryPaid: (employeeId: UserId, year: Year, month: Month) ->
+   (PayrollPublic);
+  recordLeave: (req: CreateLeaveRequest) -> (LeaveRecord);
+  registerOrg: (req: CreateOrgRequest) -> (OrgPublic);
+  selfRegisterEmployee: (req: SelfRegisterRequest) -> (EmployeePublic);
+  updateEmployee: (employeeId: UserId, req: UpdateEmployeeRequest) ->
+   (EmployeePublic);
+}

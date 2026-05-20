@@ -1,0 +1,140 @@
+// Version: 1.0.0
+type AttendanceRecord__699091857 =
+  {
+    date : DateKey__856556366;
+    employeeId : UserId__158757552;
+    markedAt : Timestamp__301639476;
+    markedBy : UserId__158757552;
+    orgId : OrgId__97722794;
+    status : AttendanceStatus__1021638340
+  };
+type AttendanceStatus__1021638340 = {#absent; #present};
+type Data__791452850<K, V> =
+  {var count : Nat__490723111; kvs : [var ?(K, V)]};
+type DateKey__856556366 =
+  {day : Day__1041284795; month : Month__220078406; year : Year__1044170405};
+type Day__1041284795 = Nat;
+type EmployeeId__361059984 = UserId__158757552;
+type EmployeeRole__93346697 = {#admin; #employee};
+type Employee__808965025 =
+  {
+    var createdAt : Timestamp__301639476;
+    dailyRate : Nat;
+    email : Text;
+    id : EmployeeId__361059984;
+    var isActive : Bool;
+    joiningDate : DateKey__856556366;
+    name : Text;
+    orgId : OrgId__97722794;
+    role : EmployeeRole__93346697
+  };
+type Industry__732390917 =
+  {
+    #education;
+    #finance;
+    #healthcare;
+    #manufacturing;
+    #other : Text;
+    #retail;
+    #technology
+  };
+type Internal__8484328<K, V> =
+  {children : [var ?Node__46230540<K, V>]; data : Data__791452850<K, V>};
+type Leaf__809889148<K, V> = {data : Data__791452850<K, V>};
+type LeaveRecord__640685459 =
+  {
+    employeeId : UserId__158757552;
+    endDate : DateKey__856556366;
+    id : Nat;
+    leaveType : LeaveType__114510142;
+    orgId : OrgId__97722794;
+    reason : ?Text;
+    recordedAt : Timestamp__301639476;
+    recordedBy : UserId__158757552;
+    startDate : DateKey__856556366
+  };
+type LeaveType__114510142 = {#annual; #casual; #sick; #unpaid};
+type Map__158565046<K, V> = Map__297112838<K, V>;
+type Map__297112838<K, V> =
+  {var root : Node__46230540<K, V>; var size : Nat__490723111};
+type Map__605269027<K, V> = Map__158565046<K, V>;
+type Month__220078406 = Nat;
+type Nat__490723111 = Nat__920180692;
+type Nat__920180692 = Nat;
+type Node__46230540<K, V> =
+  {#internal : Internal__8484328<K, V>; #leaf : Leaf__809889148<K, V>};
+type OrgId__132947913 = OrgId__97722794;
+type OrgId__97722794 = Nat;
+type Org__683925244 =
+  {
+    adminId : UserId__158757552;
+    contactEmail : Text;
+    contactPhone : Text;
+    var createdAt : Timestamp__301639476;
+    id : OrgId__132947913;
+    industry : Industry__732390917;
+    name : Text
+  };
+type PaymentStatus__650378130 = {#paid; #unpaid};
+type PayrollRecord__556311547 =
+  {
+    calculatedSalary : Nat;
+    dailyRate : Nat;
+    daysPresent : Nat;
+    employeeId : UserId__158757552;
+    month : Month__220078406;
+    orgId : OrgId__97722794;
+    var paidAt : ?Timestamp__301639476;
+    var paidBy : ?UserId__158757552;
+    var paymentStatus : PaymentStatus__650378130;
+    year : Year__1044170405
+  };
+type Timestamp__301639476 = Int;
+type UserId__158757552 = Principal;
+type UserRole__1073662873 = {#admin; #guest; #user};
+type Year__1044170405 = Nat;
+actor {
+  stable accessControlState :
+    {
+      var adminAssigned : Bool;
+      userRoles : Map__605269027<Principal, UserRole__1073662873>
+    };
+  stable adminOrgIndex :
+    {
+      var root : Node__46230540<UserId__158757552, OrgId__97722794>;
+      var size : Nat__490723111
+    };
+  stable attendance :
+    {
+      var root : Node__46230540<Text, AttendanceRecord__699091857>;
+      var size : Nat__490723111
+    };
+  stable counters : {var nextLeaveId : Nat; var nextOrgId : Nat};
+  stable employees :
+    {
+      var root : Node__46230540<UserId__158757552, Employee__808965025>;
+      var size : Nat__490723111
+    };
+  stable leaves :
+    {
+      var root : Node__46230540<Nat, LeaveRecord__640685459>;
+      var size : Nat__490723111
+    };
+  stable orgEmployeeIndex :
+    {
+      var root :
+        Node__46230540<OrgId__97722794,
+                        Map__605269027<UserId__158757552, Bool>>;
+      var size : Nat__490723111
+    };
+  stable orgs :
+    {
+      var root : Node__46230540<OrgId__97722794, Org__683925244>;
+      var size : Nat__490723111
+    };
+  stable payroll :
+    {
+      var root : Node__46230540<Text, PayrollRecord__556311547>;
+      var size : Nat__490723111
+    }
+};

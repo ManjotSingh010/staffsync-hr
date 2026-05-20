@@ -1,0 +1,26 @@
+{
+  "overview": "A multi-tenant HR and payroll PWA where organizations register and manage their employees. Admin manually marks attendance and leaves, auto-calculates monthly salaries, and tracks payroll. Employees log in to view their personal attendance, leave, and salary history.",
+  "features": [
+    "Organization registration with admin account",
+    "Employee self-registration under their organization",
+    "Manual attendance marking by admin with history view",
+    "Leave recording with optional reason by admin",
+    "Automatic salary calculation (daily rate x days present)",
+    "Monthly payroll summary with payment tracking",
+    "Employee dashboard with personal attendance, leave, and salary history",
+    "Role-based access (Admin vs Employee)",
+    "PWA installable on mobile and desktop",
+    "Multi-tenant data isolation per organization"
+  ],
+  "category": "productivity",
+  "tags": [
+    "hr",
+    "payroll",
+    "attendance",
+    "leave-management",
+    "pwa",
+    "multi-tenant",
+    "organization-management"
+  ],
+  "last_updated": "2026-05-20T06:25:09.859Z"
+}
